@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP2 | Agentic Commerce Dashboard</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --success: #22c55e;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            background: radial-gradient(circle at top right, #1e1b4b, var(--bg));
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .dashboard {
+            width: 90%;
+            max-width: 1200px;
+            height: 80vh;
+            display: grid;
+            grid-template-columns: 350px 1fr 300px;
+            gap: 20px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        /* Chat Panel */
+        #chat-window {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .message {
+            padding: 10px 14px;
+            border-radius: 12px;
+            max-width: 80%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .ai-msg {
+            background: var(--glass);
+            align-self: flex-start;
+            border: 1px solid var(--glass-border);
+        }
+
+        .user-msg {
+            background: var(--primary);
+            align-self: flex-end;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px;
+            color: white;
+            outline: none;
+        }
+
+        /* Center Display */
+        .display-area {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            background: radial-gradient(circle at center, rgba(99, 102, 241, 0.1), transparent);
+        }
+
+        .mandate-card {
+            width: 300px;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .approve-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            padding: 16px 32px;
+            border-radius: 100px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: none;
+        }
+
+        .approve-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        }
+
+        /* Tech Panel */
+        .tech-panel {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .log-item {
+            margin-bottom: 10px;
+            padding-left: 10px;
+            border-left: 2px solid var(--primary);
+        }
+
+        .crypto-tag {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- AI Assistant Panel -->
+        <div class="panel">
+            <div class="header">
+                <div class="status-dot"></div>
+                <h3>AI Assistant</h3>
+            </div>
+            <div id="chat-window">
+                <div class="message ai-msg">Welcome. What would you like to purchase today from the Universal Store?
+                </div>
+            </div>
+            <!-- Voice Interaction Section (Specific for Clinic) -->
+            <div id="voice-interaction"
+                style="display:none; margin-top: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; border-left: 4px solid var(--accent);">
+                <h4 style="margin-top:0; display:flex; align-items:center; gap:8px;">
+                    <span style="color:var(--accent);">●</span> Voice-to-Intent Transcript
+                </h4>
+                <div id="voice-transcript" style="font-style: italic; color: #aaa; font-size: 0.9em;">
+                    "Incoming Call... Waiting for audio stream..."
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Type your request...">
+            </div>
+        </div>
+
+        <!-- Visual Verification Flow -->
+        <div class="panel display-area">
+            <div class="mandate-card" id="cart-mandate">
+                <h4 style="margin:0 0 10px 0; color:var(--primary)">OFFER RECEIVED</h4>
+                <div id="mandate-details">
+                    <p style="font-size: 1.2rem; margin: 5px 0" id="item-name">Blue Sneakers</p>
+                    <p style="color: #94a3b8">Merchant: Universal Store</p>
+                    <hr style="border:0; border-top:1px solid var(--glass-border); margin:15px 0">
+                    <p style="font-size: 1.1rem; font-weight: bold" id="item-price">$85.00</p>
+                </div>
+            </div>
+            <button class="approve-btn" id="approve-btn">APPROVE & SIGN</button>
+            <div id="receipt" style="display:none; text-align:center">
+                <div class="status-dot" style="margin: 0 auto 10px"></div>
+                <h3 style="color:var(--success)">PAYMENT SUCCESS</h3>
+                <p id="receipt-id" style="font-size:0.8rem; opacity:0.6"></p>
+            </div>
+        </div>
+
+        <!-- Technical Audit Log -->
+        <div class="panel tech-panel">
+            <div class="header">
+                <h3>Technical Context</h3>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:8px; font-size:0.7rem; opacity:0.6">SELECT USE CASE</label>
+                <select id="use-case-select"
+                    style="width:100%; background:var(--glass); border:1px solid var(--glass-border); color:white; padding:8px; border-radius:8px; outline:none">
+                    <option value="corporate">Corporate Procurement</option>
+                    <option value="personal">Personal Assistant</option>
+                    <option value="retail">Inventory Management</option>
+                    <option value="clinic">Medical Clinic (Voice/Phone)</option>
+                    <option value="ecommerce">E-commerce Store (Retail Agent)</option>
+                </select>
+                <div id="use-case-hint"
+                    style="margin-top:10px; font-size:0.7rem; color:var(--primary); line-height:1.4">
+                    Procurement Agent active. Budget threshold: $1500.
+                </div>
+            </div>
+            <div id="log-content">
+                <div class="log-item">[SYSTEM] Protocol Initialized</div>
+                <div class="log-item">[AGENT] Listening for Intent...</div>
+            </div>
+            <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--glass-border); font-size:0.65rem">
+                <p>Designed for Auditability & Trust</p>
+                <p style="color:var(--primary)">AP2 | A2A | MCP Stack v0.1</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatWindow = document.getElementById('chat-window');
+        const userInput = document.getElementById('user-input');
+        const mandateCard = document.getElementById('cart-mandate');
+        const approveBtn = document.getElementById('approve-btn');
+        const logContent = document.getElementById('log-content');
+        const useCaseSelect = document.getElementById('use-case-select');
+        const useCaseHint = document.getElementById('use-case-hint');
+
+        const useCaseHints = {
+            corporate: "Procurement Agent active. Budget threshold: $1500.",
+            personal: "Personal Concierge active. Preferences: High-quality, fast shipping.",
+            retail: "Inventory Monitor active. Trigger: Stock level < 10%.",
+            clinic: "Voice Agent Connected (Twilio). Goal: Schedule & Secure Advance Payment.",
+            ecommerce: "Retail Agent Active. Protocol: Direct AI-to-AI Mandate Exchange."
+        };
+
+        const voiceSection = document.getElementById('voice-interaction');
+        const voiceTranscript = document.getElementById('voice-transcript');
+
+        useCaseSelect.addEventListener('change', () => {
+            const val = useCaseSelect.value;
+            useCaseHint.textContent = useCaseHints[val] || "";
+
+            // Show voice transcript only for clinic
+            if (val === 'clinic') {
+                voiceSection.style.display = 'block';
+                simulateVoiceCall();
+            } else {
+                voiceSection.style.display = 'none';
+            }
+
+            addLog(`Switching to ${val} mode.`);
+            addMessage(`Agent switching to ${val} context: ${useCaseHints[val]}`);
+        });
+
+        function simulateVoiceCall() {
+            voiceTranscript.innerHTML = "<strong>AI:</strong> Hello! This is City Clinic's Assistant. How can I help you today?<br>";
+            setTimeout(() => {
+                voiceTranscript.innerHTML += "<strong>Patient:</strong> I need an emergency root canal today...<br>";
+                setTimeout(() => {
+                    voiceTranscript.innerHTML += "<strong>AI (Gemini 3 Flash):</strong> I hear the urgency. We have a slot at 5 PM. I am locking it for you now and sending a secure payment mandate to your SMS.";
+                    addLog("Voice-to-Intent translation successful.", true);
+                }, 1000);
+            }, 1000);
+        }
+
+        function addLog(msg, isCrypto = false) {
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = isCrypto ? `<span class="crypto-tag">[SECURE]</span> ${msg}` : `[SYSTEM] ${msg}`;
+            logContent.appendChild(div);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        function addMessage(text, isUser = false) {
+            const div = document.createElement('div');
+            div.className = `message ${isUser ? 'user-msg' : 'ai-msg'}`;
+            div.innerText = text;
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && userInput.value) {
+                const text = userInput.value;
+                addMessage(text, true);
+                userInput.value = '';
+
+                // Simulate AI Brain Processing
+                setTimeout(() => {
+                    addLog("Gemini 3 Flash extracting Intent Mandate...");
+                    addMessage("Searching Universal Store for " + text + "...");
+
+                    setTimeout(() => {
+                        addLog("Intent Mandate generated.", true);
+                        addLog("Merchant Agent signing Cart Mandate...", true);
+
+                        // Show Mandate
+                        document.getElementById('item-name').innerText = text;
+                        mandateCard.style.display = 'block';
+                        approveBtn.style.display = 'block';
+                        addMessage("I've found an offer. Please review and authorize the payment.");
+                    }, 1500);
+                }, 800);
+            }
+        });
+
+        approveBtn.addEventListener('click', () => {
+            approveBtn.innerText = "SIGNING...";
+            addLog("Generating User RSA Signature...", true);
+
+            setTimeout(() => {
+                addLog("Signature Bound to Cart Hash: b3748...f1429", true);
+                addLog("Executing Payment via AP2 Protocol...", true);
+
+                mandateCard.style.display = 'none';
+                approveBtn.style.display = 'none';
+                document.getElementById('receipt').style.display = 'block';
+                document.getElementById('receipt-id').innerText = "TXID: " + Math.random().toString(36).substring(7).toUpperCase();
+                addMessage("Payment complete! Your transaction is secured and verified.");
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>
