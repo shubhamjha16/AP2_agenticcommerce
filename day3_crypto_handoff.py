@@ -15,6 +15,7 @@ def run_crypto_handoff():
 
     merchant_priv_pem = get_private_key_pem(merchant_priv)
     user_priv_pem = get_private_key_pem(user_priv)
+    user_pub_pem = get_public_key_pem(user_pub)
 
     # 2. Mock an Intent Mandate (from Day 2 AI Brain)
     print("\n[Step 2] Mocking Intent Mandate...")
@@ -81,8 +82,23 @@ def run_crypto_handoff():
 
     print(f"User Auth Signature (JWT): {payment_mandate.user_authorization[:50]}...")
 
-    print("\n[Success] Cryptographic Handoff Verified!")
-    print("We now have a verifiable chain of trust from Merchant -> User -> Processor.")
+    # 5. Final Verification with the Processor Gateway
+    from commerce_processor_gateway import CommerceProcessorGateway
+    processor = CommerceProcessorGateway()
+    
+    # Onboard the user agent public key
+    processor.onboard_user_device("USER_AGENT_001", user_pub_pem)
+    
+    # Process the mandate
+    result = processor.process_payment(json.dumps(payment_mandate.model_dump()))
+    
+    if result["success"]:
+        print("\n[Success] Transaction Settled and Verified by Processor.")
+        print(f"Transaction ID: {result['txn_id']}")
+    else:
+        print(f"\n[Error] Settlement Failed: {result['error']}")
+
+    print("-" * 50)
 
 if __name__ == "__main__":
     run_crypto_handoff()

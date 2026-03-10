@@ -8,23 +8,18 @@
   <img src="docs/assets/ap2_graphic.png" alt="Agent Payments Protocol Graphic">
 </p>
 
-This repository contains code samples and demos of the Agent Payments Protocol.
+## Agent Payments Protocol (AP2): Hardened Commerce & Securities Demo
 
-## Intro to AP2 Video
+This repository contains the hardened, **Production-Logic** demonstration of the Agent Payments Protocol.
 
-[![A2A Intro Video](https://img.youtube.com/vi/yLTp3ic2j5c/hqdefault.jpg)](https://goo.gle/ap2-video)
+### 🚀 Hardened Core Features
+- **Commerce Processor Gateway**: Fully verified RSA/SHA-256 signature and integrity checks.
+- **Depository Operations (NSDL)**: Specialized agent found in the `NSDL-AP2-Agent/` project.
+- **Pitch Briefing**: Full set of professional artifacts in `pitch-briefing/`.
 
-### AP2 on The Agent Factory
-
-[![The Agent Factory - Episode 8: Agent payments, can you do my shopping?](https://img.youtube.com/vi/T1MtWnEYXM0/hqdefault.jpg)](https://youtu.be/T1MtWnEYXM0?si=QkJWnAiav0JAP9F6)
-
-## About the Samples
-
-These samples use [Agent Development Kit (ADK)](https://google.github.io/adk-docs/) and Gemini 2.5 Flash.
-
-The Agent Payments Protocol doesn't require the use of either. While these were
-used in the samples, you're free to use any tools you prefer to build your
-agents.
+## Project Domains
+1. **Agentic Commerce**: High-volume, merchant-agent negotiations and secure checkout.
+2. **NSDL Depository**: High-security securities delivery instructions (See [NSDL-AP2-Agent/README.md](NSDL-AP2-Agent/README.md)).
 
 ## Navigating the Repository
 
